@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Daftar Game Koleksi - Console Edition</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: #0a0a0c url('https://www.image2url.com/r2/default/images/1780801863890-b36f3829-27c8-492a-a9fc-0c100998ad18.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #e1e1e6;
+      padding: 15px;
+      padding-bottom: 90px;
+      position: relative;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: all 0.3s ease;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(135deg, rgba(10, 10, 12, 0.92) 0%, rgba(20, 20, 30, 0.88) 100%);
+      z-index: -2;
+    }
+    body.bg-only .container,
+    body.bg-only .audio-banner,
+    body.bg-only .console-dock,
+    body.bg-only .modal-overlay,
+    body.bg-only #loading-screen {
+      display: none !important;
+    }
+    #loading-screen {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #111215; z-index: 99999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.6s;
+    }
+    #loading-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .steam-logo-container {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin-bottom: 25px;
+    }
+    .steam-outer-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 6px solid rgba(26, 159, 254, 0.1);
+      border-top-color: #1a9ffe;
+      border-radius: 50%;
+      animation: steamSpin 1.2s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite;
+      box-shadow: 0 0 15px rgba(26, 159, 254, 0.4);
+    }
+    .steam-inner-ring {
+      position: absolute;
+      top: 15%;
+      left: 15%;
+      width: 70%;
+      height: 70%;
+      border: 5px solid rgba(255, 121, 198, 0.1);
+      border-bottom-color: #ff79c6;
+      border-radius: 50%;
+      animation: steamSpinReverse 2s linear infinite;
+      box-shadow: 0 0 10px rgba(255, 121, 198, 0.3);
+    }
+    .steam-core {
+      position: absolute;
+      top: 40%;
+      left: 40%;
+      width: 20%;
+      height: 20%;
+      background: #00adb5;
+      border-radius: 50%;
+      box-shadow: 0 0 20px #00adb5, 0 0 40px #00adb5;
+      animation: steamPulse 1.5s ease-in-out infinite alternate;
+    }
+    .loader-title {
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      margin-top: 10px;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+    }
+    .loader-sub {
+      font-size: 11px;
+      color: #7a7f8d;
+      margin-top: 8px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    @keyframes steamSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes steamSpinReverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes steamPulse {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+    .floating-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .floating-btn {
+      position: absolute;
+      background: rgba(26, 26, 30, 0.2);
+      border: 2px solid rgba(0, 173, 181, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: rgba(255, 255, 255, 0.1);
+      animation: floatAnimation 20s infinite linear;
+    }
+    @keyframes floatAnimation {
+      0% { transform: translateY(110vh) rotate(0deg) scale(0.8); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-15vh) rotate(360deg) scale(1.2); opacity: 0; }
+    }
+    @keyframes rgbMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .rgb-btn {
+      background: linear-gradient(45deg, #ff0055, #9900ff, #00e1ff, #ff0055);
+      background-size: 300% 300%;
+      color: #fff !important;
+      border: none !important;
+      box-shadow: 0 4px 15px rgba(153, 0, 255, 0.4);
+      animation: rgbMove 6s ease infinite;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 1;
+    }
+    .rgb-btn::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 2px; right: 2px; bottom: 2px;
+      background: #1a1a1e;
+      border-radius: 5px;
+      z-index: -1;
+      transition: all 0.3s ease;
+    }
+    .rgb-btn:hover, .rgb-btn.focused, .rgb-btn.modal-focused, .category-toggle.active-category {
+      box-shadow: 0 0 20px rgba(0, 225, 255, 0.8);
+      transform: scale(1.02);
+    }
+    .rgb-btn:hover::before, .rgb-btn.focused::before, .rgb-btn.modal-focused::before, .category-toggle.active-category::before {
+      background: transparent;
+    }
+    .audio-banner {
+      background: rgba(20, 20, 25, 0.9);
+      border: 1px solid #00adb5;
+      padding: 12px 18px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+    }
+    .audio-controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .music-menu-select {
+      background: #1a1a1e;
+      color: #e1e1e6;
+      border: 1px solid #44475a;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+      flex-grow: 1;
+      max-width: 100%;
+    }
+    .music-menu-select:focus {
+      border-color: #00adb5;
+    }
+    .audio-btn-group {
+      display: flex;
+      gap: 5px;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .music-btn {
+      flex-grow: 1;
+      padding: 8px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    .music-btn.active-play {
+      background: linear-gradient(45deg, #00ffcc, #0099ff) !important;
+      box-shadow: 0 0 10px #00ffcc;
+    }
+    .container {
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(20, 20, 25, 0.85);
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    h1 {
+      text-align: center;
+      color: #00adb5;
+      margin-bottom: 20px;
+      font-size: 24px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 8px rgba(0, 173, 181, 0.4);
+    }
+    .dev-box {
+      background: rgba(40, 42, 54, 0.75);
+      border: 1px dashed #ff79c6;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .dev-box h4 {
+      color: #ff79c6;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dev-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 12px;
+    }
+    .dev-label { color: #a8a8b3; }
+    .dev-val { color: #ffffff; font-weight: 500; word-break: break-all; }
+    .clickable-gf {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.1s ease;
+    }
+    .clickable-gf:active {
+      color: #ff0055 !important;
+    }
+    .clickable-wa {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.1s ease;
+    }
+    .clickable-wa:active {
+      color: #00adb5 !important;
+    }
+    .utility-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .util-btn {
+      padding: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      width: 100%;
+    }
+    .summary-box {
+      background: rgba(30, 30, 35, 0.8);
+      border-left: 5px solid #00adb5;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 25px;
+    }
+    .summary-box h3 {
+      color: #00adb5;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+    .summary-box p {
+      font-size: 14px;
+      color: #a8a8b3;
+      line-height: 1.5;
+    }
+    .total-highlight {
+      color: #ffb86c;
+      font-weight: bold;
+    }
+    .category-toggle {
+      width: 100%;
+      padding: 15px;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: left;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      outline: none;
+    }
+    .category-toggle::before {
+      border-radius: 5px;
+    }
+    .category-toggle .arrow {
+      transition: transform 0.3s ease;
+    }
+    .category-toggle.active .arrow {
+      transform: rotate(180deg);
+    }
+    .category-content {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.4s ease-out, opacity 0.3s ease;
+    }
+    .category-content.open {
+      max-height: 25000px;
+      opacity: 1;
+      padding-top: 10px;
+    }
+    ul { list-style: none; }
+    li {
+      background: rgba(30, 30, 35, 0.85);
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.2s ease;
+    }
+    li:hover, li.focused-item {
+      background: rgba(40, 42, 54, 0.95);
+      border-color: #00adb5;
+      box-shadow: 0 0 8px rgba(0, 173, 181, 0.4);
+    }
+    .game-main-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .game-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-grow: 1;
+      min-width: 0;
+    }
+    .game-link {
+      text-decoration: none;
+      font-weight: 600;
+      color: #ffffff;
+      transition: color 0.2s;
+      display: inline-block;
+      word-break: break-word;
+    }
+    .paid-list .game-link:hover, .focused-item .paid-list .game-link { color: #ff79c6; }
+    .free-list .game-link:hover, .focused-item .free-list .game-link { color: #50fa7b; }
+    .trash-list .game-link:hover, .focused-item .trash-list .game-link { color: #ff5555; }
+    .game-details {
+      background: rgba(15, 15, 18, 0.9);
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #a8a8b3;
+      line-height: 1.5;
+      border-left: 2px solid #44475a;
+    }
+    .game-details strong { color: #00adb5; }
+    .game-status-reason {
+      font-size: 11px;
+      color: #ff5555;
+      margin-top: 3px;
+      font-style: italic;
+      display: none;
+    }
+    .status-box {
+      width: 22px;
+      height: 22px;
+      background: #1e1e24;
+      border: 2px solid #44475a;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+    }
+    .status-box::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: transparent;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+    .status-box.status-downloaded {
+      border-color: #50fa7b;
+      box-shadow: 0 0 8px rgba(80, 250, 123, 0.8);
+    }
+    .status-box.status-downloaded::after {
+      background: #50fa7b;
+      box-shadow: 0 0 10px #50fa7b;
+    }
+    .status-box.status-problem {
+      border-color: #ff5555;
+      box-shadow: 0 0 8px rgba(255, 85, 85, 0.8);
+    }
+    .status-box.status-problem::after {
+      background: #ff5555;
+      box-shadow: 0 0 10px #ff5555;
+    }
+    .status-box:hover, li.focused-item .status-box {
+      border-color: #00adb5;
+    }
+    .game-size {
+      background: #282a36;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #bd93f9;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .nested-list {
+      margin-left: 10px;
+      margin-top: 5px;
+      border-left: 2px solid #282a36;
+      padding-left: 8px;
+    }
+    .nested-item {
+      background: transparent;
+      padding: 8px 0;
+      font-size: 13px;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .nested-item.focused-sub-item {
+      background: rgba(0, 173, 181, 0.15);
+      border-radius: 4px;
+      padding-left: 6px;
+      box-shadow: 0 0 5px rgba(0, 173, 181, 0.3);
+    }
+    /* Mimi Gallery Styles */
+    .mimi-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 5px 0;
+    }
+    .mimi-item {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      margin-bottom: 0 !important;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .mimi-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .mimi-item:hover img, .mimi-item.focused-item img {
+      transform: scale(1.05);
+    }
+    .mimi-item.focused-item {
+      box-shadow: 0 0 15px #ff79c6, 0 0 30px #ff79c6;
+      border: 2px solid #ff79c6 !important;
+    }
+    /* Fullscreen Image Modal */
+    .fullscreen-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 10001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0; visibility: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .fullscreen-overlay.show {
+      opacity: 1; visibility: visible;
+    }
+    .fullscreen-overlay img {
+      max-width: 95%;
+      max-height: 95%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 0 40px rgba(255, 121, 198, 0.5);
+      cursor: default;
+    }
+    .close-fullscreen {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: #fff;
+      font-size: 40px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 10002;
+      text-shadow: 0 0 10px rgba(0,0,0,0.8);
+    }
+    .console-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(to top, rgba(10, 10, 12, 1), rgba(20, 20, 25, 0.95));
+      border-top: 3px solid #00adb5;
+      padding: 10px 15px;
+      z-index: 999;
+      box-shadow: 0 -5px 25px rgba(0,0,0,0.8);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .console-dock.hidden {
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .dock-info {
+      font-size: 11px;
+      color: #a8a8b3;
+      line-height: 1.5;
+      width: 100%;
+      position: relative;
+    }
+    .dock-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .dock-info .badge {
+      background: linear-gradient(45deg, #ff0055, #9900ff, #00e1ff);
+      background-size: 200% auto;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #fff;
+      font-weight: bold;
+      font-size: 10px;
+      animation: rgbMove 5s linear infinite;
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+    .status-indicator {
+      font-weight: bold;
+      color: #ff5555;
+      transition: color 0.3s;
+    }
+    .status-indicator.connected {
+      color: #50fa7b;
+    }
+    .dock-hide-btn {
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(4px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0; visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    .modal-overlay.show {
+      opacity: 1; visibility: visible;
+    }
+    .modal-box {
+      background: #1a1a1e;
+      border: 2px solid #ff5555;
+      border-radius: 10px;
+      padding: 20px;
+      width: 85%;
+      max-width: 300px;
+      box-shadow: 0 0 20px rgba(255, 85, 85, 0.4);
+      text-align: center;
+    }
+    .modal-box h4 {
+      color: #ff5555;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .modal-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-btn {
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      width: 100%;
+      text-align: left;
+    }
+    .modal-btn::before {
+      border-radius: 4px;
+    }
+    #easter-egg-modal .modal-box {
+      border: 2px solid #ff79c6;
+      box-shadow: 0 0 25px rgba(255, 121, 198, 0.6);
+      background: linear-gradient(135deg, #1a1a1e 0%, #282a36 100%);
+      max-width: 320px;
+    }
+    .secret-title {
+      color: #ff79c6;
+      font-size: 16px;
+      letter-spacing: 2px;
+      margin-bottom: 15px;
+      animation: pulse 1s infinite alternate;
+    }
+    .secret-msg {
+      font-size: 20px;
+      font-weight: bold;
+      color: #fff;
+      margin: 20px 0;
+      text-shadow: 0 0 10px rgba(255, 0, 127, 0.8);
+      letter-spacing: 1px;
+    }
+    .secret-close-btn {
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      text-transform: uppercase;
+      margin-top: 10px;
+      font-size: 12px;
+      width: 100%;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="steam-logo-container">
+    <div class="steam-outer-ring"></div>
+    <div class="steam-inner-ring"></div>
+    <div class="steam-core"></div>
+  </div>
+  <div class="loader-title">ambatukam</div>
+  <div class="loader-sub">Loading Game Data...</div>
+</div>
+
+<div class="floating-bg" id="floating-bg"></div>
+
+<div class="modal-overlay" id="reason-modal">
+  <div class="modal-box">
+    <h4>Alasan Ditandai:</h4>
+    <div class="modal-options">
+      <button class="modal-btn rgb-btn" onclick="selectReason('Bosen')">1. Bosen</button>
+      <button class="modal-btn rgb-btn" onclick="selectReason('Jelek')">2. Jelek</button>
+      <button class="modal-btn rgb-btn" onclick="selectReason('Ga Support')">3. Ga Support</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="easter-egg-modal">
+  <div class="modal-box">
+    <div class="secret-title">💖 UNLOCKED SECRET MENU 💖</div>
+    <div class="secret-msg">aku cinta kamu filka 🌹</div>
+    <button class="secret-close-btn rgb-btn" onclick="closeEasterEggModal()">TUTUP MENU (B)</button>
+  </div>
+</div>
+
+<!-- Fullscreen Image Modal -->
+<div class="fullscreen-overlay" id="fullscreen-image-modal" onclick="closeFullscreenImage()">
+  <span class="close-fullscreen">&times;</span>
+  <img id="fullscreen-img" src="" alt="Fullscreen View">
+</div>
+
+<div class="audio-banner">
+  <div style="font-size: 12px; color: #00adb5; display: flex; justify-content: space-between; margin-bottom: 6px;">
+    <span>🎵 CHIPTUNE JUKEBOX <small style="color:#a8a8b3;">(LB / RB)</small></span>
+    <span id="now-playing-status" style="color: #ff5555; font-weight: bold;">STOPPED</span>
+  </div>
+  <div class="audio-controls-row">
+    <select id="music-selector" class="music-menu-select" onchange="changeTrackManual()">
+      <option value="0">Track 1: Main Menu Theme</option>
+      <option value="1">Track 2: Adventure Awaits</option>
+      <option value="2">Track 3: Retro Cyber Arcade</option>
+      <option value="3">Track 4: Underground Dungeon</option>
+      <option value="4">Track 5: Chilled Pixel Valley</option>
+      <option value="5">Track 6: Speedrunner Hyper</option>
+      <option value="6">Track 7: Mysterious Castle</option>
+      <option value="7">Track 8: Victory Fanfare Jam</option>
+      <option value="8">Track 9: Cosmic Nebula Space</option>
+      <option value="9">Track 10: Final Boss Prelude</option>
+    </select>
+    <div class="audio-btn-group">
+      <button class="music-btn rgb-btn" onclick="prevTrack()">◀ LB</button>
+      <button class="music-btn rgb-btn" id="music-toggle" onclick="toggleMusic()">PLAY AUDIO</button>
+      <button class="music-btn rgb-btn" onclick="nextTrack()">RB ▶</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <h1>🎮 Daftar Game</h1>
+
+  <div class="dev-box">
+    <h4>🛠️ Developer Menu</h4>
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+      <img src="https://www.image2url.com/r2/default/images/1780801944598-888eaf8d-3656-4f0b-bf41-2f6645675135.jpg" 
+           alt="Profile" 
+           crossorigin="anonymous"
+           style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #ff79c6; box-shadow: 0 0 10px rgba(255,121,198,0.4);"
+           onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%23333%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 font-size=%2240%22 fill=%22%23fff%22>👤</text></svg>'; this.style.objectFit='contain';">
+      <div>
+        <span class="dev-val" style="font-size: 16px;">Arya Ananda</span>
+      </div>
+    </div>
+    <div class="dev-grid">
+      <span class="dev-label">WhatsApp:</span><span class="dev-val clickable-wa" id="wa-trigger" style="color: #50fa7b; font-weight: bold;">083875733371</span>
+      <span class="dev-label">Pacar:</span><span class="dev-val clickable-gf" id="gf-trigger" style="color: #ff79c6; font-weight: bold;">Filka Imut</span>
+    </div>
+  </div>
+
+  <div class="utility-row">
+    <button class="util-btn rgb-btn" onclick="triggerResetSystem()">⚠️ RESET ALL (L3)</button>
+  </div>
+
+  <div class="summary-box">
+    <h3>📊 Status Penyimpanan</h3>
+    <p>Total Game Sudah di-Download: <span class="total-highlight" id="count-downloaded" style="color: #50fa7b;">0</span> Game</p>
+    <p>Total Game Belum di-Download: <span class="total-highlight" id="count-not-downloaded" style="color: #ff5555;">0</span> Game</p>
+    <p>Total Game Bermasalah (Jelek): <span class="total-highlight" id="count-trash-games" style="color: #ff5555; font-weight: bold;">0</span> Game</p>
+    <hr style="border: 0; border-top: 1px dashed #44475a; margin: 8px 0;">
+    <p>Sisa Size Berbayar (Belum Download): <span class="total-highlight" id="paid-left">0.00 GB</span></p>
+    <p>Sisa Size Gratis (Belum Download): <span class="total-highlight" id="free-left">0.00 GB</span></p>
+    <p>Total Sudah Di-download: <span class="total-highlight" id="total-downloaded" style="color: #ffb86c;">0.00 GB</span></p>
+    <p style="margin-top: 5px; border-top: 1px solid #282a36; padding-top: 5px;">
+      <strong>Total Keseluruhan Game: <span id="grand-total" style="color: #50fa7b; font-size: 16px;">0.00 GB</span></strong>
+    </p>
+  </div>
+
+  <button id="btn-category-trash" class="category-toggle rgb-btn" onclick="toggleCategory('trash-content', this)" style="display: none; background: linear-gradient(45deg, #ff5555, #bd93f9, #ff5555);">
+    <span>🗑️ GAME JELEK / BERMASALAH</span>
+    <span style="display: flex; align-items: center; gap: 5px;">
+      <span id="trash-btn-total" class="game-size" style="background:#1a1a1e; color: #ff5555;">0.00 GB</span>
+      <span class="arrow">▼</span>
+    </span>
+  </button>
+  <div id="trash-content" class="category-content">
+    <ul class="trash-list" id="trash-list-container"></ul>
+  </div>
+
+  <button id="btn-category-paid" class="category-toggle rgb-btn" onclick="toggleCategory('paid-content', this)">
+    <span>💰 PAID GAMES <small>(Berbayar)</small></span>
+    <span style="display: flex; align-items: center; gap: 5px;">
+      <span id="paid-btn-total" class="game-size" style="background:#1a1a1e; color: #ff79c6;">0.00 GB</span>
+      <span class="arrow">▼</span>
+    </span>
+  </button>
+  <div id="paid-content" class="category-content">
+    <ul class="paid-list" id="paid-list-container">
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-brawlhalla" data-type="paid" data-size="1.4" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Brawlhalla" target="_blank" class="game-link">Brawlhalla</a><div class="game-status-reason"></div></div></div><span class="game-size">1.4 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game fighting platformer 2D kompetitif mirip Super Smash Bros.</p><p><strong>Alur Game:</strong> Jatuhkan lawan keluar dari arena bertarung menggunakan berbagai senjata unik karakter.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-brightmemory" data-type="paid" data-size="2.36" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Bright+Memory" target="_blank" class="game-link">Bright Memory</a><div class="game-status-reason"></div></div></div><span class="game-size">2.36 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game FPS aksi cepat berpadu dengan elemen hack-and-slash grafis memukau.</p><p><strong>Alur Game:</strong> Mengombinasikan tembakan senjata api dan tebasan pedang magis untuk menghabisi monster kuno.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-deadcells" data-type="paid" data-size="1.83" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Dead+Cells" target="_blank" class="game-link">Dead Cells</a><div class="game-status-reason"></div></div></div><span class="game-size">1.83 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game aksi Metroidvania bergenre Rogue-lite yang menantang adrenalin.</p><p><strong>Alur Game:</strong> Menjelajahi kastil yang terus berubah, bertarung, mati, lalu mengulang dengan peningkatan permanen.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-elhijo" data-type="paid" data-size="1.3" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=El+Hijo" target="_blank" class="game-link">El Hijo: A Wild West Tale</a><div class="game-status-reason"></div></div></div><span class="game-size">1.3 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game stealth indie bertema koboi dengan visual menawan tanpa kekerasan berat.</p><p><strong>Alur Game:</strong> Mengontrol anak kecil menyelinap melewati biara and gurun demi mencari ibunya memanfaatkan bayangan.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-fateextellalink" data-type="paid" data-size="2.5" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Fate+EXTELLA+LINK" target="_blank" class="game-link">Fate/EXTELLA LINK</a><div class="game-status-reason"></div></div></div><span class="game-size">2.5 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game aksi bertema Musou (hack-and-slash ribuan musuh) dari seri populer Fate.</p><p><strong>Alur Game:</strong> Memilih hero "Servant", merebut wilayah di peta digital, and mengeksekusi kombo ulti pembersih layar.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-fateextellaumbral" data-type="paid" data-size="1.7" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Fate+EXTELLA+The+Umbral+Star" target="_blank" class="game-link">Fate/EXTELLA: The Umbral Star</a><div class="game-status-reason"></div></div></div><span class="game-size">1.7 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Seri pendahulu dari EXTELLA Link dengan cerita fiksi ilmiah pasca-apokaliptik.</p><p><strong>Alur Game:</strong> Menghabisi pasukan robot/program jahat dalam pertempuran masif berkecepatan tinggi.</p></div> </li>
+      <li data-original-category="paid" id="master-game-hollowknight"> <div class="game-main-row"><a href="#" class="game-link master-multi-link">Hollow Knight Series</a><span class="game-size" style="background:#ff79c6; color:#fff;">Multi</span></div> <div class="nested-list" id="hollowknight-sublist"> <div class="nested-item sub-list-item"><div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-hollowknight" data-type="paid" data-size="1.5" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Hollow+Knight" target="_blank" class="game-link sub-game-link" style="font-size:13px; font-weight:normal;">Hollow Knight</a><div class="game-status-reason"></div></div></div><span class="game-size">1.5 GB</span></div></div> <div class="nested-item sub-list-item"><div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-silksong" data-type="paid" data-size="1.35" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Silksong" target="_blank" class="game-link sub-game-link" style="font-size:13px; font-weight:normal;">Hollow Knight: Silksong</a><div class="game-status-reason"></div></div></div><span class="game-size">1.35 GB</span></div></div> </div> <div class="game-details" style="margin-top: 10px;"><p><strong>Deskripsi:</strong> Masterpiece petualangan aksi 2D berlatar kerajaan serangga yang runtuh.</p><p><strong>Alur Game:</strong> Eksplorasi labirin bawah tanah yang gelap, melawan bos super sulit, dan mengungkap misteri dunia.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-humanfallflat" data-type="paid" data-size="0.75" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Human+Fall+Flat" target="_blank" class="game-link">Human: Fall Flat</a><div class="game-status-reason"></div></div></div><span class="game-size">750 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game puzzle fisika komedi dengan karakter tubuh lunak tanpa tulang.</p><p><strong>Alur Game:</strong> Berjalan oleng, memanjat, bergelantungan, and memecahkan teka-teki lingkungan bersama teman.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-huntdown" data-type="paid" data-size="0.429" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Huntdown" target="_blank" class="game-link">Huntdown</a><div class="game-status-reason"></div></div></div><span class="game-size">429 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game aksi shooter side-scrolling bertema retro cyberpunk tahun 80-an.</p><p><strong>Alur Game:</strong> Berperan sebagai bounty hunter membasmi geng kriminal jalanan menggunakan senjata berat.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-laracroft" data-type="paid" data-size="4.3" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Lara+Croft" target="_blank" class="game-link">Lara Croft</a><div class="game-status-reason"></div></div></div><span class="game-size">4.3 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Petualangan berburu harta karun legendaris sang arkeolog ikonik Lara Croft.</p><p><strong>Alur Game:</strong> Menembus hutan rimba, memecahkan jebakan kuil kuno, and bertempur melawan organisasi misterius.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-monsterhunterstories" data-type="paid" data-size="1.7" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Monster+Hunter+Stories" target="_blank" class="game-link">Monster Hunter Stories</a><div class="game-status-reason"></div></div></div><span class="game-size">1.7 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> RPG turn-based spin-off dari semesta Monster Hunter dengan visual ala anime.</p><p><strong>Alur Game:</strong> Menetaskan telur monster (Monsties), berteman, melatih mereka, and bertarung taktis berbasis sistem batu-gunting-kertas.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-omori" data-type="paid" data-size="1.2" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=OMORI" target="_blank" class="game-link">OMORI</a><div class="game-status-reason"></div></div></div><span class="game-size">1.2 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> RPG psikologis horor indie surealis yang emosional dengan visual gambar tangan.</p><p><strong>Alur Game:</strong> Menjelajahi dunia mimpi penuh warna sembari menghadapi trauma masa lalu kelam di dunia nyata.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-pine" data-type="paid" data-size="0.981" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Pine+A+Story+of+Loss" target="_blank" class="game-link">Pine: A Story of Loss</a><div class="game-status-reason"></div></div></div><span class="game-size">981 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game petualangan naratif interaktif emosional yang menceritakan tentang duka cita.</p><p><strong>Alur Game:</strong> Mengikuti kehidupan seorang tukang kayu menghadapi rasa kehilangan melalui interaksi sehari-hari.</p></div> </li>
+      <li data-original-category="paid" id="master-game-poppy"> <div class="game-main-row"><a href="https://apkvision.org/?s=Poppy+Playtime" target="_blank" class="game-link master-multi-link">Poppy Playtime (All Chapters)</a><span class="game-size" style="background:#ff5555; color:#fff;">Multi</span></div> <div class="nested-list" id="poppy-sublist"> <div class="nested-item sub-list-item"><div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-poppy-c1" data-type="paid" data-size="0.6" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Poppy+Playtime+Chapter+1" target="_blank" class="game-link sub-game-link" style="font-size:13px; font-weight:normal;">Chapter 1</a><div class="game-status-reason"></div></div></div><span class="game-size">600 MB</span></div></div> <div class="nested-item sub-list-item"><div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-poppy-c2" data-type="paid" data-size="1.1" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Poppy+Playtime+Chapter+2" target="_blank" class="game-link sub-game-link" style="font-size:13px; font-weight:normal;">Chapter 2</a><div class="game-status-reason"></div></div></div><span class="game-size">1.1 GB</span></div></div> <div class="nested-item sub-list-item"><div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-poppy-c3" data-type="paid" data-size="2.1" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Poppy+Playtime+Chapter+3" target="_blank" class="game-link sub-game-link" style="font-size:13px; font-weight:normal;">Chapter 3</a><div class="game-status-reason"></div></div></div><span class="game-size">2.1 GB</span></div></div> <div class="nested-item sub-list-item"><div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-poppy-c4" data-type="paid" data-size="1.8" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Poppy+Playtime+Chapter+4" target="_blank" class="game-link sub-game-link" style="font-size:13px; font-weight:normal;">Chapter 4</a><div class="game-status-reason"></div></div></div><span class="game-size">1.8 GB</span></div></div> </div> <div class="game-details" style="margin-top: 10px;"><p><strong>Deskripsi:</strong> Game survival horror teka-teki berlatar pabrik mainan terbengkalai.</p><p><strong>Alur Game:</strong> Menggunakan "GrabPack" untuk meretas sirkuit, mengambil barang, and kabur dari monster maskot mainan Playtime Co.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-rivercitygirls" data-type="paid" data-size="1.48" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=River+City+Girls" target="_blank" class="game-link">River City Girls</a><div class="game-status-reason"></div></div></div><span class="game-size">1.48 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game beat 'em up aksi seru bergaya seni piksel anime yang enerjik.</p><p><strong>Alur Game:</strong> Mengendalikan siswi SMA tangguh bertarung di jalanan kota demi menyelamatkan pacar mereka yang diculik.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-rivercitygirls2" data-type="paid" data-size="2.08" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=River+City+Girls+2" target="_blank" class="game-link">River City Girls 2</a><div class="game-status-reason"></div></div></div><span class="game-size">2.08 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Sekuel langsung dengan peta lebih luas, karakter baru, and kombo serangan lebih gila.</p><p><strong>Alur Game:</strong> Kembali menghajar geng yakuza and penguasa kota untuk membersihkan nama baik.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-sagascarlet" data-type="paid" data-size="1.9" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=SaGa+Scarlet+Grace" target="_blank" class="game-link">SaGa Scarlet Grace: Ambitions</a><div class="game-status-reason"></div></div></div><span class="game-size">1.9 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> JRPG strategi kompleks dari Square Enix dengan kebebasan skenario tinggi.</p><p><strong>Alur Game:</strong> Mengikuti kisah 4 protagonis berbeda, menyusun formasi tempur tim, adu taktik turn-based yang menuntut otak.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-seaofstars" data-type="paid" data-size="2.77" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Sea+of+Stars" target="_blank" class="game-link">Sea of Stars</a><div class="game-status-reason"></div></div></div><span class="game-size">2.77 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> RPG turn-based modern yang terinspirasi game retro klasik seperti Chrono Trigger.</p><p><strong>Alur Game:</strong> Menggandakan kekuatan matahari and bulan (Sihir Gerhana) untuk melawan monster ciptaan alkemis jahat.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-shotgunking" data-type="paid" data-size="0.181" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Shotgun+King" target="_blank" class="game-link">Shotgun King: The Final Checkmate</a><div class="game-status-reason"></div></div></div><span class="game-size">181 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game strategi roguelike unik di mana catur biasa diganti dengan senjata api.</p><p><strong>Alur Game:</strong> Bermain sebagai raja hitam yang ditinggalkan pasukan, menembaki bidak-bidak catur putih menggunakan shotgun.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-snufkin" data-type="paid" data-size="0.764" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Snufkin" target="_blank" class="game-link">Snufkin: Melody of Moominvalley</a><div class="game-status-reason"></div></div></div><span class="game-size">764 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game petualangan musikal penuh kedamaian yang estetik and cozy.</p><p><strong>Alur Game:</strong> Menjelajahi lembah, memecahkan teka-teki harmonis menggunakan musik, and mengusir penjaga taman yang merusak alam.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-streetsofrage4" data-type="paid" data-size="2.0" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Streets+of+Rage+4" target="_blank" class="game-link">Streets of Rage 4</a><div class="game-status-reason"></div></div></div><span class="game-size">2.0 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Kelanjutan legendaris game arcade beat 'em up jalanan retro bergaya visual komik modern.</p><p><strong>Alur Game:</strong> Berjalan menyusuri kota, menghajar preman, memungut makanan di jalan, and mengalahkan bos mafia.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-walkingdead" data-type="paid" data-size="1.75" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=The+Walking+Dead" target="_blank" class="game-link">The Walking Dead: Season One</a><div class="game-status-reason"></div></div></div><span class="game-size">1.75 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game petualangan naratif drama pilihan interaktif bertema kiamat zombi yang emosional.</p><p><strong>Alur Game:</strong> Mengambil keputusan cepat lewat dialog yang akan mengubah jalannya cerita and nasib karakter.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-ugly" data-type="paid" data-size="0.5" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Ugly" target="_blank" class="game-link">Ugly</a><div class="game-status-reason"></div></div></div><span class="game-size">500 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game puzzle-platformer psikologis gelap yang unik menggunakan mekanik cermin.</p><p><strong>Alur Game:</strong> Bertukar posisi dengan bayangan cermin untuk melewati rintangan and menyingkap ingatan masa lalu yang tragis.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-pizzatower" data-type="paid" data-size="0.334" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Pizza+Tower" target="_blank" class="game-link">Pizza Tower</a><div class="game-status-reason"></div></div></div><span class="game-size">334 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game platformer 2D super cepat berkecepatan tinggi dengan gaya animasi kartun 90-an.</p><p><strong>Alur Game:</strong> Berlari kilat menghancurkan dinding, mengumpulkan bahan piza, lalu kabur sebelum menara meledak.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-projectzomboid" data-type="paid" data-size="2.65" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Project+Zomboid" target="_blank" class="game-link">Project Zomboid</a><div class="game-status-reason"></div></div></div><span class="game-size">2.65 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Simulator hardcore survival kiamat zombi isometrik super realistis.</p><p><strong>Alur Game:</strong> Menjarahi rumah, bertani, membangun barikade, mengobati luka infeksi, and bertahan hidup selama mungkin.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-roadredemption" data-type="paid" data-size="1.2" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Road+Redemption" target="_blank" class="game-link">Road Redemption</a><div class="game-status-reason"></div></div></div><span class="game-size">1.2 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game balap motor brutal spiritual successor dari seri klasik Road Rash.</p><p><strong>Alur Game:</strong> Memacu motor berkecepatan tinggi sambil memukul and menembaki pembalap geng rival di jalan raya.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-minecraft" data-type="paid" data-size="0.5" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Minecraft</a><div class="game-status-reason"></div></div></div><span class="game-size">500 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game sandbox legendaris menyusun balok tanpa batas kreatif.</p><p><strong>Alur Game:</strong> Menambang sumber daya, bertahan hidup dari monster malam, and membangun dunia balok impian.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-hotlinemiami" data-type="paid" data-size="0.3" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Hotline Miami</a><div class="game-status-reason"></div></div></div><span class="game-size">300 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game top-down shooter penuh aksi brutal berkecepatan tinggi atmosfer neon retro.</p><p><strong>Alur Game:</strong> Menyusup ke markas mafia berdasarkan instruksi telepon, menghabisi target instan sekali serang.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-hotlinemiami2" data-type="paid" data-size="0.4" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Hotline Miami 2</a><div class="game-status-reason"></div></div></div><span class="game-size">400 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Sekuel dengan faksi cerita bercabang and tingkat kesulitan lebih ekstrem.</p><p><strong>Alur Game:</strong> Menyelesaikan pembantaian taktis dari sudut pandang berbagai karakter bertopeng unik.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-carrion" data-type="paid" data-size="1.0" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Carrion</a><div class="game-status-reason"></div></div></div><span class="game-size">1.0 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game horor terbalik (*reverse-horror*) di mana kamu adalah monsternya.</p><p><strong>Alur Game:</strong> Menjadi alien tentakel merah, memburu ilmuwan laboratorium, berevolusi, and menjebol fasilitas rahasia.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-cuphead" data-type="paid" data-size="0.3" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Cuphead</a><div class="game-status-reason"></div></div></div><span class="game-size">300 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game run-and-gun hardcore bergaya kartun vintage tahun 1930-an.</p><p><strong>Alur Game:</strong> Melawan deretan bos raksasa unik dengan pola serangan rumit demi melunasi utang jiwa pada iblis.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-neveralone" data-type="paid" data-size="0.5" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Never Alone: Ki Edition</a><div class="game-status-reason"></div></div></div><span class="game-size">500 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game puzzle-platformer atmosferik berdasarkan kisah legenda suku asli Alaska.</p><p><strong>Alur Game:</strong> Mengontrol seorang gadis kecil and rubah putih bergantian menembus badai salju ekstrem.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-littlenightmares" data-type="paid" data-size="1.2" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Little Nightmares</a><div class="game-status-reason"></div></div></div><span class="game-size">1.2 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Petualangan suspense-puzzle horor yang mengerikan dari perspektif anak kecil.</p><p><strong>Alur Game:</strong> Memandu bocah berjas hujan kuning (Six) kabur dari kapal misterius berisi monster rakus.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-potionpermit" data-type="paid" data-size="0.8" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Potion Permit</a><div class="game-status-reason"></div></div></div><span class="game-size">800 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> RPG simulator kehidupan damai meracik ramuan kimia obat penyembuh.</p><p><strong>Alur Game:</strong> Mendiagnosis warga kota yang sakit, mengumpulkan bahan di alam liar, lalu meraciknya di laboratorium kimia kota.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-crashlands2" data-type="paid" data-size="0.6" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Crashlands 2</a><div class="game-status-reason"></div></div></div><span class="game-size">600 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game RPG petualangan aksi crafting fiksi ilmiah luar angkasa penuh humor kocak.</p><p><strong>Alur Game:</strong> Terdampar di planet alien, bertarung, menjinakkan monster, membuat markas, and berteman dengan penduduk lokal.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-forager" data-type="paid" data-size="0.5" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Forager</a><div class="game-status-reason"></div></div></div><span class="game-size">500 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game open-world 2D bergenre grinding, eksplorasi, pertanian, and otomatisasi manufaktur.</p><p><strong>Alur Game:</strong> Membeli tanah baru, menambang sumber daya non-stop, menaikkan level skill, and membuat markas otomatis.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-sparklite" data-type="paid" data-size="0.143" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Sparklite" target="_blank" class="game-link">Sparklite</a><div class="game-status-reason"></div></div></div><span class="game-size">143 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game petualangan aksi roguelite dengan grafis piksel menawan.</p><p><strong>Alur Game:</strong> Menjelajahi dunia yang terus berubah, mengumpulkan Sparklite, dan bertarung melawan bos-bos unik.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-princepersia" data-type="paid" data-size="2.0" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Prince+of+Persia" target="_blank" class="game-link">Prince of Persia</a><div class="game-status-reason"></div></div></div><span class="game-size">2.0 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game aksi petualangan klasik dengan parkour dan pertarungan pedang.</p><p><strong>Alur Game:</strong> Menjelajahi istana, menghindari jebakan, dan bertarung melawan musuh.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-bibots" data-type="paid" data-size="0.156" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Bibots" target="_blank" class="game-link">Bibots</a><div class="game-status-reason"></div></div></div><span class="game-size">156 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game aksi rogue-lite dengan karakter robot.</p><p><strong>Alur Game:</strong> Menembak dan menjelajahi dungeon yang dihasilkan secara acak.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-dysmantle" data-type="paid" data-size="0.436" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Dysmantle" target="_blank" class="game-link">Dysmantle</a><div class="game-status-reason"></div></div></div><span class="game-size">436 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game survival crafting pasca-apokaliptik.</p><p><strong>Alur Game:</strong> Menghancurkan objek untuk mengumpulkan sumber daya dan membangun markas.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-turnipboy" data-type="paid" data-size="0.137" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Turnip+Boy+Rob+a+Bank" target="_blank" class="game-link">Turnip Boy Robs a Bank</a><div class="game-status-reason"></div></div></div><span class="game-size">137 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game aksi petualangan komedi dengan lobak sebagai karakter utama.</p><p><strong>Alur Game:</strong> Merampok bank, memecahkan teka-teki, dan bertarung melawan polisi.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-spiritfarer" data-type="paid" data-size="1.36" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Spiritfarer" target="_blank" class="game-link">Spiritfarer</a><div class="game-status-reason"></div></div></div><span class="game-size">1.36 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game manajemen kapal yang emosional tentang merawat arwah.</p><p><strong>Alur Game:</strong> Membangun kapal, memasak, bertani, dan mengantar arwah ke akhirat.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-afterimage" data-type="paid" data-size="1.13" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Afterimage" target="_blank" class="game-link">Afterimage</a><div class="game-status-reason"></div></div></div><span class="game-size">1.13 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game Metroidvania dengan grafis yang dilukis tangan.</p><p><strong>Alur Game:</strong> Menjelajahi dunia yang luas, bertarung, dan mengungkap misteri.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-childrenofmorta" data-type="paid" data-size="1.16" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Children+of+Morta" target="_blank" class="game-link">Children of Morta</a><div class="game-status-reason"></div></div></div><span class="game-size">1.16 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game action RPG keluarga dengan cerita yang menyentuh.</p><p><strong>Alur Game:</strong> Mengontrol anggota keluarga Bergson, bertarung di dungeon, dan melanjutkan warisan.</p></div> </li>
+      <li data-original-category="paid"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-totallyreliable" data-type="paid" data-size="0.703" onclick="handleStatusCycle(this, event)"></div><div><a href="https://apkvision.org/?s=Totally+Reliable+Delivery+Service" target="_blank" class="game-link">Totally Reliable Delivery Service</a><div class="game-status-reason"></div></div></div><span class="game-size">703 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game simulasi pengiriman barang dengan fisika ragdoll kocak.</p><p><strong>Alur Game:</strong> Mengantar paket menggunakan berbagai kendaraan sambil berantakan.</p></div> </li>
+    </ul>
+  </div>
+
+  <button id="btn-category-free" class="category-toggle rgb-btn" onclick="toggleCategory('free-content', this)">
+    <span>🍃 FREE GAMES <small>(Gratis)</small></span>
+    <span style="display: flex; align-items: center; gap: 5px;">
+      <span id="free-btn-total" class="game-size" style="background:#1a1a1e; color: #50fa7b;">0.00 GB</span>
+      <span class="arrow">▼</span>
+    </span>
+  </button>
+  <div id="free-content" class="category-content">
+    <ul class="free-list" id="free-list-container">
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-amongus" data-type="free" data-size="0.631" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Among+Us&c=apps" target="_blank" class="game-link">Among Us</a><div class="game-status-reason"></div></div></div><span class="game-size">631 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game deduksi sosial multipemain berlatar kru kapal luar angkasa.</p><p><strong>Alur Game:</strong> Crewmate menyelesaikan tugas perbaikan kapal sembari berdiskusi menebak sang pengkhianat (Impostor).</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-battleheart" data-type="free" data-size="0.5" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Battleheart+Legacy&c=apps" target="_blank" class="game-link">Battleheart Legacy</a><div class="game-status-reason"></div></div></div><span class="game-size">500 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game Action RPG real-time dengan dunia fantasi 3D yang kaya kelas karakter.</p><p><strong>Alur Game:</strong> Menjelajahi dungeon, mengombinasikan ratusan skill unik, and bertarung menggunakan kontrol sentuh garis seret.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-codstrike" data-type="free" data-size="1.2" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Call+of+Duty+Strike+Team&c=apps" target="_blank" class="game-link">Call of Duty: Strike Team</a><div class="game-status-reason"></div></div></div><span class="game-size">1.2 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game shooter taktis militer gabungan FPS (First-Person) and RTS (Top-Down Strategy).</p><p><strong>Alur Game:</strong> Mengontrol prajurit dari sudut pandang orang pertama atau beralih ke mode drone taktis untuk mengatur formasi tim.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-fifa16" data-type="free" data-size="1.5" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=FIFA+16+Mobile&c=apps" target="_blank" class="game-link">Value / FIFA 16 Mobile</a><div class="game-status-reason"></div></div></div><span class="game-size">1.5 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Simulator sepak bola legendaris dengan kontrol responsif and mesin animasi realistis.</p><p><strong>Alur Game:</strong> Membangun tim impian ultimate team, melakukan transfer pemain, and memenangkan turnamen liga utama.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-fnf" data-type="free" data-size="0.723" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Friday+Night+Funkin&c=apps" target="_blank" class="game-link">Friday Night Funkin' (FNF)</a><div class="game-status-reason"></div></div></div><span class="game-size">723 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game ritme musik indie berbasis kompetisi rap battle jalanan yang adiktif.</p><p><strong>Alur Game:</strong> Menekan tombol panah sesuai ketukan tempo lagu untuk mengalahkan ayah pacar and musuh lainnya.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-harvestmoon" data-type="free" data-size="1.0" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Harvest+Moon+Home+Sweet+Home&c=apps" target="_blank" class="game-link">Harvest Moon: Home Sweet Home</a><div class="game-status-reason"></div></div></div><span class="game-size">1.0 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game simulator bertani and kehidupan pedesaan yang damai di perangkat mobile.</p><p><strong>Alur Game:</strong> Mengelola lahan kebun, memelihara hewan ternak, bersosialisasi dengan warga, hingga membangun keluarga.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-hoopland" data-type="free" data-size="0.074" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Hoop+Land&c=apps" target="_blank" class="game-link">Hoop Land</a><div class="game-status-reason"></div></div></div><span class="game-size">74 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game simulator olahraga bola basket bergaya retro piksel 2D yang seru.</p><p><strong>Alur Game:</strong> Mengontrol pergerakan tim, melakukan dunks, tembakan tiga angka, serta mengelola taktik liga mode manajer.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-nova3" data-type="free" data-size="1.5" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=NOVA+3&c=apps" target="_blank" class="game-link">N.O.V.A. 3: Alliance</a><div class="game-status-reason"></div></div></div><span class="game-size">1.5 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game FPS sci-fi legendaris epik bertema perang luar angkasa demi menyelamatkan bumi.</p><p><strong>Alur Game:</strong> Bertempur melawan alien menggunakan senjata futuristik, mengendarai mecha robot, and kendaraan tempur berat.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-rumbleclub" data-type="free" data-size="0.35" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Rumble+Club&c=apps" target="_blank" class="game-link">Rumble Club</a><div class="game-status-reason"></div></div></div><span class="game-size">350 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game brawler multipemain kasual berbasis fisika dengan karakter lucu mirip jelly bean.</p><p><strong>Alur Game:</strong> Memukul, mendorong, and melempar pemain lain keluar dari arena yang runtuh menggunakan trik *gadget*.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-schoolhero" data-type="free" data-size="0.145" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=School+Hero&c=apps" target="_blank" class="game-link">School Hero</a><div class="game-status-reason"></div></div></div><span class="game-size">145 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game aksi RPG bertema petualangan murid sekolah membasmi kejahatan di sekitar kampus.</p><p><strong>Alur Game:</strong> Melatih bela diri karakter, menyelesaikan quest harian, and menghajar berandalan sekolah dalam pertarungan jalanan.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-stumbleguys" data-type="free" data-size="0.6" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Stumble+Guys&c=apps" target="_blank" class="game-link">Stumble Guys</a><div class="game-status-reason"></div></div></div><span class="game-size">600 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game knockout pesta eliminasi massal multipemain yang sangat kacau and seru.</p><p><strong>Alur Game:</strong> Berlari, melompat, and menghindari jebakan rintangan berputar bersama 32 pemain hingga tersisa satu juara.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-babyyellow" data-type="free" data-size="0.432" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=The+Baby+in+Yellow&c=apps" target="_blank" class="game-link">The Baby in Yellow</a><div class="game-status-reason"></div></div></div><span class="game-size">432 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game horor komedi pengasuh anak di mana bayi yang kamu jaga dirasuki setan.</p><p><strong>Alur Game:</strong> Menyelesaikan tugas merawat bayi seperti memberi susu, sembari menghindari serangan magis menakutkan si bayi.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-exit8" data-type="free" data-size="0.4" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=The+Exit+8&c=apps" target="_blank" class="game-link">The Exit 8</a><div class="game-status-reason"></div></div></div><span class="game-size">400 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game simulator teka-teki horor psikologis berlatar lorong stasiun bawah tanah Jepang.</p><p><strong>Alur Game:</strong> Berjalan menyusuri lorong berulang, mencari anomali janggal. Jika ada, segera berbalik arah; jika aman, jalan terus.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-ponytown" data-type="free" data-size="0.1" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Pony Town</a><div class="game-status-reason"></div></div></div><span class="game-size">100 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game MMORPG kasual sosial piksel seni di mana pemain mendesain karakter pony kustom.</p><p><strong>Alur Game:</strong> Membuat peta kustom, mengobrol santai dengan komunitas global, serta bermain peran (roleplay) bersama.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-shadowfight3" data-type="free" data-size="0.8" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Shadow Fight 3</a><div class="game-status-reason"></div></div></div><span class="game-size">800 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game fighting RPG aksi 3D dengan faksi ksatria ninja berlatar dunia pertarungan bayangan.</p><p><strong>Alur Game:</strong> Mengumpulkan senjata epik, menguasai jurus kombo beladiri, and memacu mode energi bayangan misterius.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-stb" data-type="free" data-size="0.15" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">STB (Slash the Blade)</a><div class="game-status-reason"></div></div></div><span class="game-size">150 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game aksi tebasan pedang berkecepatan tinggi dengan gaya art minimalis berseni tinggi.</p><p><strong>Alur Game:</strong> Menangkis proyektil serangan musuh (*parry*) and mengeksekusi tebasan lurus maut sekali kedip.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-pou3d" data-type="free" data-size="0.05" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Pou 3D</a><div class="game-status-reason"></div></div></div><span class="game-size">50 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Modifikasi modern game peliharaan alien ikonik Pou ke dalam dunia grafik dimensi 3D.</p><p><strong>Alur Game:</strong> Memberi makan, memandikan, mendandani baju kosmetik, serta memainkan mini-games interaktif bersamanya.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-freefire" data-type="free" data-size="1.5" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Free Fire</a><div class="game-status-reason"></div></div></div><span class="game-size">1.5 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game Battle Royale survival taktis berdurasi cepat yang sangat populer.</p><p><strong>Alur Game:</strong> Terjun payung ke sebuah pulau bersama 50 pemain, menjarah senjata, memanfaatkan skill karakter, and bertahan hidup.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-voiceofnature" data-type="free" data-size="0.2" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Voice of Nature</a><div class="game-status-reason"></div></div></div><span class="game-size">200 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game petualangan eksplorasi atmosferik yang tenang dengan fokus pada keindahan alam liar.</p><p><strong>Alur Game:</strong> Menjelajahi hutan misterius, berinteraksi dengan satwa gaib, and memecahkan teka-teki lingkungan lewat suara alam.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-roblox" data-type="free" data-size="0.4" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Roblox</a><div class="game-status-reason"></div></div></div><span class="game-size">400 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Platform semesta virtual tanpa batas tempat berkumpulnya jutaan game buatan kreator.</p><p><strong>Alur Game:</strong> Menjelajahi dunia simulator, RPG, obby, hingga hangout bersama teman menggunakan avatar kustom digital.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-seatataken" data-type="free" data-size="0.05" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Is This Seat Taken?</a><div class="game-status-reason"></div></div></div><span class="game-size">50 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game puzzle simulasi sosial kasual yang menuntut kejelian serta refleks berpikir cepat.</p><p><strong>Alur Game:</strong> Mengatur antrean tempat duduk di transportasi umum berdesakan berdasarkan kecocokan kriteria tiket karakter.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-reaper" data-type="free" data-size="0.2" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Reaper</a><div class="game-status-reason"></div></div></div><span class="game-size">200 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game aksi RPG side-scrolling bertema petualangan ksatria pedang hitam di dunia magis.</p><p><strong>Alur Game:</strong> Menebas monster, mengambil quest dari berbagai faksi, and meningkatkan elemen armor pedang sihir.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-badland" data-type="free" data-size="0.15" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">BADLAND</a><div class="game-status-reason"></div></div></div><span class="game-size">150 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game petualangan aksi platformer side-scroller pemenang penghargaan berlatar hutan siluet yang indah.</p><p><strong>Alur Game:</strong> Mengontrol makhluk terbang berbulu hitam berguling melewati jebakan gergaji raksasa, kloning diri, and cairan pekat.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-helltaker" data-type="free" data-size="0.1" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Helltaker</a><div class="game-status-reason"></div></div></div><span class="game-size">100 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game puzzle indie pendek bertema petualangan turun ke neraka demi mengumpulkan gadis iblis.</p><p><strong>Alur Game:</strong> Menendang batu and kerangka dalam jumlah langkah terbatas untuk membuka jalan menemui bos iblis.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-bloodstrike" data-type="free" data-size="1.0" onclick="handleStatusCycle(this, event)"></div><div><a href="#" class="game-link">Blood Strike</a><div class="game-status-reason"></div></div></div><span class="game-size">1.0 GB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game FPS Battle Royale taktis bertempo sangat cepat yang dioptimalkan untuk perangkat mobile.</p><p><strong>Alur Game:</strong> Memilih striker dengan kemampuan unik, melakukan pergerakan parkour lincah, serta membeli senjata via airdrop.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-swordash" data-type="free" data-size="0.245" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Swordash&c=apps" target="_blank" class="game-link">Swordash</a><div class="game-status-reason"></div></div></div><span class="game-size">245 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game action hack-and-slash cepat dengan kontrol pedang yang responsif.</p><p><strong>Alur Game:</strong> Menebas musuh menggunakan combo pedang, menghindari serangan, dan mengalahkan bos di berbagai arena.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-tennisarena" data-type="free" data-size="0.195" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Tennis+Arena&c=apps" target="_blank" class="game-link">Tennis Arena</a><div class="game-status-reason"></div></div></div><span class="game-size">195 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game simulasi tenis arcade dengan kontrol intuitif dan grafis 3D.</p><p><strong>Alur Game:</strong> Bertanding dalam turnamen, meningkatkan skill pemain, dan memenangkan pertandingan melawan lawan AI.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-streetballallstar" data-type="free" data-size="0.433" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Street+Ball+All+Star&c=apps" target="_blank" class="game-link">Street Ball All Star</a><div class="game-status-reason"></div></div></div><span class="game-size">433 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game basket jalanan dengan gaya bermain bebas dan trik spektakuler.</p><p><strong>Alur Game:</strong> Melakukan dribble, slam dunk, dan combo skill untuk mengalahkan tim lawan di lapangan outdoor.</p></div> </li>
+      <li data-original-category="free"> <div class="game-main-row"><div class="game-info"><div class="status-box" data-id="game-towaga" data-type="free" data-size="0.242" onclick="handleStatusCycle(this, event)"></div><div><a href="https://play.google.com/store/search?q=Towaga+Among+Shadows&c=apps" target="_blank" class="game-link">Towaga Among Shadows</a><div class="game-status-reason"></div></div></div><span class="game-size">242 MB</span></div> <div class="game-details"><p><strong>Deskripsi:</strong> Game aksi tembak-menembak dengan grafis indah dan mekanik unik.</p><p><strong>Alur Game:</strong> Mengendalikan karakter yang menembak musuh dari atas piramida sambil menghindari serangan.</p></div> </li>
+    </ul>
+  </div>
+
+  <!-- NEW: Mimi Gallery Section -->
+  <button id="btn-category-mimi" class="category-toggle rgb-btn" onclick="toggleCategory('mimi-content', this)" style="background: linear-gradient(45deg, #ff79c6, #bd93f9, #ff79c6);">
+    <span>🌹 mimi 😍</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div id="mimi-content" class="category-content">
+    <ul class="mimi-gallery" id="mimi-list-container">
+      <li class="mimi-item" onclick="openFullscreenImage('https://www.image2url.com/r2/bucket1/images/1780804036627-6442cecc-a3cf-4254-8e97-a35ebeb6cf24.jpeg')"><img src="https://www.image2url.com/r2/bucket1/images/1780804036627-6442cecc-a3cf-4254-8e97-a35ebeb6cf24.jpeg" alt="mimi 1" loading="lazy"></li>
+      <li class="mimi-item" onclick="openFullscreenImage('https://www.image2url.com/r2/bucket2/images/1780804035393-bbf303c3-2972-4a80-b4ca-61835f1b5270.jpeg')"><img src="https://www.image2url.com/r2/bucket2/images/1780804035393-bbf303c3-2972-4a80-b4ca-61835f1b5270.jpeg" alt="mimi 2" loading="lazy"></li>
+      <li class="mimi-item" onclick="openFullscreenImage('https://www.image2url.com/r2/bucket1/images/1780804033044-05b80f1e-c1d7-44bf-81a2-2df5b5b0b7f8.jpg')"><img src="https://www.image2url.com/r2/bucket1/images/1780804033044-05b80f1e-c1d7-44bf-81a2-2df5b5b0b7f8.jpg" alt="mimi 3" loading="lazy"></li>
+      <li class="mimi-item" onclick="openFullscreenImage('https://www.image2url.com/r2/bucket3/images/1780804031465-f055364c-8a1b-42c7-87aa-a4772ecb866c.jpeg')"><img src="https://www.image2url.com/r2/bucket3/images/1780804031465-f055364c-8a1b-42c7-87aa-a4772ecb866c.jpeg" alt="mimi 4" loading="lazy"></li>
+      <li class="mimi-item" onclick="openFullscreenImage('https://www.image2url.com/r2/bucket1/images/1780804029436-7e153872-3364-497a-b27c-6746a42ad263.jpeg')"><img src="https://www.image2url.com/r2/bucket1/images/1780804029436-7e153872-3364-497a-b27c-6746a42ad263.jpeg" alt="mimi 5" loading="lazy"></li>
+      <li class="mimi-item" onclick="openFullscreenImage('https://www.image2url.com/r2/bucket2/images/1780804025542-18519108-7373-466d-810d-db96a6e7beab.jpg')"><img src="https://www.image2url.com/r2/bucket2/images/1780804025542-18519108-7373-466d-810d-db96a6e7beab.jpg" alt="mimi 6" loading="lazy"></li>
+      <li class="mimi-item" onclick="openFullscreenImage('https://www.image2url.com/r2/bucket1/images/1780804023965-d7df2393-75a6-4e0d-a712-abca02b456ac.jpeg')"><img src="https://www.image2url.com/r2/bucket1/images/1780804023965-d7df2393-75a6-4e0d-a712-abca02b456ac.jpeg" alt="mimi 7" loading="lazy"></li>
+      <li class="mimi-item" onclick="openFullscreenImage('https://www.image2url.com/r2/bucket1/images/1780804022539-9eb42975-7df0-488a-9e05-49be5af33435.jpeg')"><img src="https://www.image2url.com/r2/bucket1/images/1780804022539-9eb42975-7df0-488a-9e05-49be5af33435.jpeg" alt="mimi 8" loading="lazy"></li>
+      <li class="mimi-item" onclick="openFullscreenImage('https://www.image2url.com/r2/bucket2/images/1780804021056-9115309e-58e8-4bc7-aa18-9ac9706aacec.jpeg')"><img src="https://www.image2url.com/r2/bucket2/images/1780804021056-9115309e-58e8-4bc7-aa18-9ac9706aacec.jpeg" alt="mimi 9" loading="lazy"></li>
+      <li class="mimi-item" onclick="openFullscreenImage('https://www.image2url.com/r2/bucket3/images/1780804019053-55f3d054-8157-4b79-97a2-b69bc35c333d.jpg')"><img src="https://www.image2url.com/r2/bucket3/images/1780804019053-55f3d054-8157-4b79-97a2-b69bc35c333d.jpg" alt="mimi 10" loading="lazy"></li>
+    </ul>
+  </div>
+</div>
+
+<div class="console-dock" id="navigation-dock">
+  <div class="dock-info">
+    <div class="dock-header-row">
+      <strong>SYSTEM NAVIGASI ACTIVE</strong>
+      <span class="status-indicator" id="gamepad-status">🎮 DISCONNECTED</span>
+      <button class="dock-hide-btn rgb-btn" onclick="toggleDockVisibility()">X HIDE</button>
+    </div>
+    <span class="badge">D-Pad / Left-Stick</span> Pindah Menu &nbsp;|&nbsp;
+    <span class="badge">Tombol A</span> Enter/Status &nbsp;|&nbsp;
+    <span class="badge">Tombol B</span> Back &nbsp;|&nbsp;
+    <span class="badge">Tombol X</span> Sub-Game &nbsp;|&nbsp;
+    <span class="badge">Tombol Y</span> Link Download &nbsp;|&nbsp;
+    <span class="badge">LB / RB</span> Pindah Lagu &nbsp;|&nbsp;
+    <span class="badge">Select+Start</span> Tutup Navigasi
+    <br/><span class="badge" style="margin-top:3px;">L3</span> Reset All &nbsp;|&nbsp;
+    <span class="badge">RT</span> (Unused) &nbsp;|&nbsp;
+    <span class="badge">R3</span> Background Only
+  </div>
+</div>
+
+<script>
+    let BASE_PAID = 0; 
+    let BASE_FREE = 0;
+    let backgroundOnly = false;
+
+    // Audio variables
+    let audioCtx = null;
+    let bgmInterval = null;
+    let isPlaying = false;
+    let currentTrackIndex = 0;
+    const chiptuneTracks = [
+        { name: "Track 1: Main Menu Theme", tempo: 150, type: "square", notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63] },
+        { name: "Track 2: Adventure Awaits", tempo: 180, type: "triangle", notes: [293.66, 349.23, 440.00, 587.33, 440.00, 349.23, 392.00, 493.88] },
+        { name: "Track 3: Retro Cyber Arcade", tempo: 120, type: "sawtooth", notes: [196.00, 196.00, 293.66, 293.66, 329.63, 329.63, 261.63, 220.00] },
+        { name: "Track 4: Underground Dungeon", tempo: 220, type: "sine", notes: [146.83, 164.81, 174.61, 220.00, 196.00, 174.61, 164.81, 130.81] },
+        { name: "Track 5: Chilled Pixel Valley", tempo: 250, type: "triangle", notes: [329.63, 392.00, 493.88, 587.33, 493.88, 392.00] },
+        { name: "Track 6: Speedrunner Hyper", tempo: 90, type: "square", notes: [440.00, 523.25, 587.33, 659.25, 587.33, 523.25, 698.46, 659.25] },
+        { name: "Track 7: Mysterious Castle", tempo: 170, type: "sawtooth", notes: [220.00, 261.63, 311.13, 415.30, 392.00, 311.13, 261.63, 207.65] },
+        { name: "Track 8: Victory Fanfare Jam", tempo: 140, type: "square", notes: [523.25, 523.25, 523.25, 523.25, 415.30, 466.16, 523.25, 659.25] },
+        { name: "Track 9: Cosmic Nebula Space", tempo: 300, type: "sine", notes: [392.00, 493.88, 587.33, 783.99, 587.33, 493.88, 440.00, 554.37] },
+        { name: "Track 10: Final Boss Prelude", tempo: 110, type: "sawtooth", notes: [110.00, 220.00, 130.81, 261.63, 146.83, 293.66, 164.81, 110.00] }
+    ];
+
+    function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    function playSound(type) {
+        initAudio(); if(!audioCtx) return;
+        let osc = audioCtx.createOscillator(); let gain = audioCtx.createGain(); osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'click') { osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.1); gain.gain.setValueAtTime(0.15, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.1); osc.start(); osc.stop(audioCtx.currentTime + 0.1); }
+        else if (type === 'open') { osc.type = 'triangle'; osc.frequency.setValueAtTime(300, audioCtx.currentTime); osc.frequency.setValueAtTime(500, audioCtx.currentTime + 0.08); gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.2); osc.start(); osc.stop(audioCtx.currentTime + 0.2); }
+        else if (type === 'back') { osc.type = 'triangle'; osc.frequency.setValueAtTime(450, audioCtx.currentTime); osc.frequency.setValueAtTime(250, audioCtx.currentTime + 0.08); gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.2); osc.start(); osc.stop(audioCtx.currentTime + 0.2); }
+    }
+
+    function toggleMusic() {
+        initAudio(); const btn = document.getElementById('music-toggle'); const statusText = document.getElementById('now-playing-status');
+        if (isPlaying) { clearInterval(bgmInterval); btn.innerText = "PLAY AUDIO"; btn.classList.remove('active-play'); statusText.innerText = "STOPPED"; statusText.style.color = "#ff5555"; isPlaying = false; }
+        else { if (audioCtx.state === 'suspended') audioCtx.resume(); btn.innerText = "MUTE BGM"; btn.classList.add('active-play'); isPlaying = true; playCurrentTrackEngine(); }
+    }
+
+    function playCurrentTrackEngine() {
+        if(bgmInterval) clearInterval(bgmInterval); if(!isPlaying) return;
+        const track = chiptuneTracks[currentTrackIndex]; const statusText = document.getElementById('now-playing-status');
+        document.getElementById('music-selector').value = currentTrackIndex;
+        statusText.innerText = "PLAYING: " + track.name.split(':')[1].toUpperCase(); statusText.style.color = "#50fa7b";
+        let step = 0;
+        bgmInterval = setInterval(() => {
+            if (!audioCtx || audioCtx.state === 'closed') { clearInterval(bgmInterval); return; }
+            let osc = audioCtx.createOscillator(); let gain = audioCtx.createGain();
+            osc.type = track.type; osc.frequency.setValueAtTime(track.notes[step % track.notes.length], audioCtx.currentTime);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + (track.tempo / 1000));
+            osc.start(); osc.stop(audioCtx.currentTime + (track.tempo / 1000)); step++;
+        }, track.tempo);
+    }
+
+    function changeTrackManual() { currentTrackIndex = parseInt(document.getElementById('music-selector').value); if (isPlaying) playCurrentTrackEngine(); else toggleMusic(); }
+    function nextTrack() { playSound('click'); currentTrackIndex = (currentTrackIndex + 1) % chiptuneTracks.length; if(isPlaying) playCurrentTrackEngine(); else document.getElementById('music-selector').value = currentTrackIndex; }
+    function prevTrack() { playSound('click'); currentTrackIndex = (currentTrackIndex - 1 + chiptuneTracks.length) % chiptuneTracks.length; if(isPlaying) playCurrentTrackEngine(); else document.getElementById('music-selector').value = currentTrackIndex; }
+
+    function createFloatingButtons() {
+        const bg = document.getElementById('floating-bg'); const labels = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', '🎮', '🕹️', 'SELECT', 'START', '▢', '△', '◯', '✕'];
+        const colors = ['rgba(0, 173, 181, 0.08)', 'rgba(255, 121, 198, 0.08)', 'rgba(80, 250, 123, 0.08)', 'rgba(189, 147, 249, 0.08)']; const count = 15;
+        for (let i = 0; i < count; i++) {
+            let btn = document.createElement('div'); btn.className = 'floating-btn'; btn.innerText = labels[Math.floor(Math.random() * labels.length)];
+            let size = Math.floor(Math.random() * 30) + 40; let randomColor = colors[Math.floor(Math.random() * colors.length)];
+            btn.style.width = size + 'px'; btn.style.height = size + 'px'; btn.style.fontSize = Math.floor(size * 0.3) + 'px';
+            btn.style.left = Math.random() * 100 + 'vw'; btn.style.borderColor = randomColor; btn.style.color = randomColor.replace('0.08', '0.35');
+            btn.style.boxShadow = `inset 0 0 10px ${randomColor}, 0 0 15px ${randomColor}`;
+            btn.style.animationDelay = (Math.random() * -20) + 's'; btn.style.animationDuration = (Math.random() * 10 + 15) + 's'; bg.appendChild(btn);
+        }
+    }
+
+    // Navigation State
+    let currentMode = "CATEGORY"; let focusCategoryIndex = 0; let focusGameIndex = 0; let focusSubIndex = 0; let focusModalIndex = 0;
+    let currentTargetBox = null;
+    
+    function getVisibleCategories() { 
+        let trashBtn = document.getElementById('btn-category-trash'); 
+        let base = ['btn-category-paid', 'btn-category-free', 'btn-category-mimi'];
+        if(trashBtn && trashBtn.style.display !== 'none') return ['btn-category-trash', ...base]; 
+        return base; 
+    }
+    function getVisibleContents() { 
+        let trashBtn = document.getElementById('btn-category-trash'); 
+        let base = ['paid-content', 'free-content', 'mimi-content'];
+        if(trashBtn && trashBtn.style.display !== 'none') return ['trash-content', ...base]; 
+        return base; 
+    }
+
+    function updateNavigationStyle() {
+        let catIDs = getVisibleCategories(); let contIDs = getVisibleContents();
+        document.querySelectorAll('.category-toggle').forEach(btn => btn.classList.remove('focused'));
+        document.querySelectorAll('li').forEach(li => li.classList.remove('focused-item'));
+        document.querySelectorAll('.sub-list-item').forEach(sub => sub.classList.remove('focused-sub-item'));
+        document.querySelectorAll('.modal-btn').forEach(b => b.classList.remove('modal-focused'));
+        
+        contIDs.forEach((id, index) => { const content = document.getElementById(id); const btn = document.getElementById(catIDs[index]); if (content && btn) { if (content.classList.contains('open')) btn.classList.add('active-category'); else btn.classList.remove('active-category'); } });
+        
+        if (currentMode === "CATEGORY") { 
+            if(focusCategoryIndex >= catIDs.length) focusCategoryIndex = catIDs.length - 1; 
+            const activeCategory = document.getElementById(catIDs[focusCategoryIndex]); 
+            if (activeCategory) { activeCategory.classList.add('focused'); activeCategory.scrollIntoView({ behavior: 'smooth', block: 'center' }); } 
+        }
+        else if (currentMode === "LIST") { 
+            const activeContentId = contIDs[focusCategoryIndex]; 
+            const items = document.querySelectorAll(`#${activeContentId} ul > li`); 
+            if (items.length > 0) { 
+                if(focusGameIndex >= items.length) focusGameIndex = items.length - 1; 
+                items[focusGameIndex].classList.add('focused-item'); 
+                items[focusGameIndex].scrollIntoView({ behavior: 'smooth', block: 'center' }); 
+            } 
+        }
+        else if (currentMode === "SUB_LIST") { 
+            const activeContentId = contIDs[focusCategoryIndex]; 
+            const items = document.querySelectorAll(`#${activeContentId} ul > li`); 
+            if (items[focusGameIndex]) { 
+                items[focusGameIndex].classList.add('focused-item'); 
+                const subItems = items[focusGameIndex].querySelectorAll('.sub-list-item'); 
+                if (subItems.length > 0) { 
+                    if(focusSubIndex >= subItems.length) focusSubIndex = subItems.length - 1; 
+                    subItems[focusSubIndex].classList.add('focused-sub-item'); 
+                    subItems[focusSubIndex].scrollIntoView({ behavior: 'smooth', block: 'center' }); 
+                } 
+            } 
+        }
+        else if (currentMode === "MODAL") { 
+            const modalBtns = document.querySelectorAll('.modal-btn'); 
+            if(modalBtns[focusModalIndex]) modalBtns[focusModalIndex].classList.add('modal-focused'); 
+        }
+    }
+
+    // Fullscreen Image Functions
+    function openFullscreenImage(url) {
+        playSound('open');
+        document.getElementById('fullscreen-img').src = url;
+        document.getElementById('fullscreen-image-modal').classList.add('show');
+        currentMode = "FULLSCREEN_IMAGE";
+    }
+    function closeFullscreenImage() {
+        playSound('back');
+        document.getElementById('fullscreen-image-modal').classList.remove('show');
+        // Kembali ke mode sebelumnya (LIST di gallery)
+        let contIDs = getVisibleContents();
+        if (contIDs[focusCategoryIndex] === 'mimi-content') {
+            currentMode = "LIST";
+        } else {
+            currentMode = "LIST";
+        }
+        updateNavigationStyle();
+    }
+
+    function handleABXY(action) {
+        let catIDs = getVisibleCategories(); let contIDs = getVisibleContents();
+        
+        if (currentMode === "FULLSCREEN_IMAGE") {
+            if (action === 'B' || action === 'A') closeFullscreenImage();
+            return;
+        }
+
+        if (currentMode === "CATEGORY") { 
+            if (action === 'UP') { if (focusCategoryIndex > 0) { focusCategoryIndex--; playSound('click'); updateNavigationStyle(); } } 
+            else if (action === 'DOWN') { if (focusCategoryIndex < catIDs.length - 1) { focusCategoryIndex++; playSound('click'); updateNavigationStyle(); } } 
+            else if (action === 'A') { 
+                const activeBtn = document.getElementById(catIDs[focusCategoryIndex]); 
+                const activeContentId = contIDs[focusCategoryIndex]; 
+                const content = document.getElementById(activeContentId); 
+                if (!content.classList.contains('open')) toggleCategory(activeContentId, activeBtn); 
+                const items = document.querySelectorAll(`#${activeContentId} ul > li`); 
+                if(items.length > 0) { currentMode = "LIST"; focusGameIndex = 0; updateNavigationStyle(); } 
+            } 
+            else if (action === 'B') { 
+                const activeBtn = document.getElementById(catIDs[focusCategoryIndex]); 
+                const activeContentId = contIDs[focusCategoryIndex]; 
+                const content = document.getElementById(activeContentId); 
+                if (content.classList.contains('open')) toggleCategory(activeContentId, activeBtn); 
+            } 
+        }
+        else if (currentMode === "LIST") { 
+            const activeContentId = contIDs[focusCategoryIndex]; 
+            const items = document.querySelectorAll(`#${activeContentId} ul > li`); 
+            
+            if (activeContentId === 'mimi-content') {
+                if (action === 'UP') { if (focusGameIndex > 0) { focusGameIndex--; playSound('click'); updateNavigationStyle(); } } 
+                else if (action === 'DOWN') { if (focusGameIndex < items.length - 1) { focusGameIndex++; playSound('click'); updateNavigationStyle(); } } 
+                else if (action === 'A') { 
+                    if (items[focusGameIndex]) items[focusGameIndex].click(); 
+                } 
+                else if (action === 'B') { playSound('back'); currentMode = "CATEGORY"; updateNavigationStyle(); }
+            } else {
+                if (action === 'UP') { if (focusGameIndex > 0) { focusGameIndex--; playSound('click'); updateNavigationStyle(); } } 
+                else if (action === 'DOWN') { if (focusGameIndex < items.length - 1) { focusGameIndex++; playSound('click'); updateNavigationStyle(); } } 
+                else if (action === 'A') { 
+                    if (items[focusGameIndex]) { 
+                        const subItems = items[focusGameIndex].querySelectorAll('.sub-list-item'); 
+                        if (subItems.length > 0) triggerMultiGameLink(); 
+                        else { const statusBox = items[focusGameIndex].querySelector('.status-box'); if (statusBox) handleStatusCycle(statusBox); } 
+                    } 
+                } 
+                else if (action === 'B') { playSound('back'); currentMode = "CATEGORY"; updateNavigationStyle(); } 
+                else if (action === 'Y') { triggerActiveGameLink(); } 
+                else if (action === 'X') { triggerMultiGameLink(); }
+            }
+        }
+        else if (currentMode === "SUB_LIST") { 
+            const activeContentId = contIDs[focusCategoryIndex]; 
+            const items = document.querySelectorAll(`#${activeContentId} ul > li`); 
+            const subItems = items[focusGameIndex].querySelectorAll('.sub-list-item'); 
+            if (action === 'UP') { if (focusSubIndex > 0) { focusSubIndex--; playSound('click'); updateNavigationStyle(); } } 
+            else if (action === 'DOWN') { if (focusSubIndex < subItems.length - 1) { focusSubIndex++; playSound('click'); updateNavigationStyle(); } } 
+            else if (action === 'A') { if (subItems[focusSubIndex]) { const statusBox = subItems[focusSubIndex].querySelector('.status-box'); if (statusBox) handleStatusCycle(statusBox); } } 
+            else if (action === 'B') { playSound('back'); currentMode = "LIST"; updateNavigationStyle(); } 
+            else if (action === 'Y') { if (subItems[focusSubIndex]) { const linkElement = subItems[focusSubIndex].querySelector('.game-link'); if (linkElement && linkElement.getAttribute('href') !== '#') window.open(linkElement.getAttribute('href'), '_blank'); } } 
+        }
+        else if (currentMode === "MODAL") { 
+            const modalBtns = document.querySelectorAll('.modal-btn'); 
+            if (action === 'UP') { if (focusModalIndex > 0) { focusModalIndex--; playSound('click'); updateNavigationStyle(); } } 
+            else if (action === 'DOWN') { if (focusModalIndex < modalBtns.length - 1) { focusModalIndex++; playSound('click'); updateNavigationStyle(); } } 
+            else if (action === 'A') { if(modalBtns[focusModalIndex]) modalBtns[focusModalIndex].click(); } 
+            else if (action === 'B') { closeReasonModal(); } 
+        }
+        else if (currentMode === "SECRET_MENU") { if (action === 'B') closeEasterEggModal(); }
+    }
+
+    function triggerActiveGameLink() { let contIDs = getVisibleContents(); if (currentMode === "LIST") { const activeContentId = contIDs[focusCategoryIndex]; const items = document.querySelectorAll(`#${activeContentId} ul > li`); if (items[focusGameIndex]) { const linkElement = items[focusGameIndex].querySelector('.game-link'); if (linkElement && linkElement.getAttribute('href') !== '#') window.open(linkElement.getAttribute('href'), '_blank'); } } }
+    function triggerMultiGameLink() { let contIDs = getVisibleContents(); if (currentMode === "LIST") { const activeContentId = contIDs[focusCategoryIndex]; const items = document.querySelectorAll(`#${activeContentId} ul > li`); if (items[focusGameIndex]) { const subItems = items[focusGameIndex].querySelectorAll('.sub-list-item'); if (subItems.length > 0) { playSound('open'); currentMode = "SUB_LIST"; focusSubIndex = 0; updateNavigationStyle(); } } } }
+
+    function handleStatusCycle(element, event) {
+        if(event) event.stopPropagation();
+        playSound('click');
+        const reasonEl = element.closest('.game-info').querySelector('.game-status-reason');
+        if (!element.classList.contains('status-downloaded') && !element.classList.contains('status-problem')) {
+            element.classList.add('status-downloaded'); if(reasonEl) { reasonEl.style.display = 'none'; reasonEl.innerText = ''; }
+            saveSingleGameStatus(element, 'downloaded', ''); sortAndRebuildGarbageMenu();
+        } else if (element.classList.contains('status-downloaded')) {
+            element.classList.remove('status-downloaded'); element.classList.add('status-problem');
+            currentTargetBox = element; openReasonModal();
+        } else if (element.classList.contains('status-problem')) {
+            element.classList.remove('status-problem'); if(reasonEl) { reasonEl.style.display = 'none'; reasonEl.innerText = ''; }
+            saveSingleGameStatus(element, 'none', ''); sortAndRebuildGarbageMenu();
+        }
+    }
+
+    function openReasonModal() { currentMode = "MODAL"; focusModalIndex = 0; document.getElementById('reason-modal').classList.add('show'); updateNavigationStyle(); }
+    function closeReasonModal() { document.getElementById('reason-modal').classList.remove('show'); let contIDs = getVisibleContents(); const activeContentId = contIDs[focusCategoryIndex] || 'paid-content'; const items = document.querySelectorAll(`#${activeContentId} ul > li`); if (items[focusGameIndex] && items[focusGameIndex].querySelectorAll('.sub-list-item').length > 0) currentMode = "SUB_LIST"; else currentMode = "LIST"; updateNavigationStyle(); }
+    function selectReason(reason) { if (currentTargetBox) { const reasonEl = currentTargetBox.closest('.game-info').querySelector('.game-status-reason'); if (reasonEl) { reasonEl.innerText = "❌ Bermasalah: " + reason; reasonEl.style.display = 'block'; } saveSingleGameStatus(currentTargetBox, 'problem', reason); sortAndRebuildGarbageMenu(); } closeReasonModal(); }
+
+    function triggerResetSystem() { 
+        if (confirm("Apakah anda yakin ingin mereset seluruh status game yang tercentang/bermasalah?")) { 
+            playSound('back'); 
+            localStorage.removeItem('gameCollectionStates'); 
+            document.querySelectorAll('.status-box').forEach(box => { 
+                box.classList.remove('status-downloaded', 'status-problem'); 
+                const reasonEl = box.closest('.game-info').querySelector('.game-status-reason'); 
+                if (reasonEl) { reasonEl.style.display = 'none'; reasonEl.innerText = ''; } 
+            }); 
+            sortAndRebuildGarbageMenu(); 
+            alert("Sistem berhasil di-reset!"); 
+        } 
+    }
+
+    function sortAndRebuildGarbageMenu() {
+        const trashContainer = document.getElementById('trash-list-container'); 
+        const paidContainer = document.getElementById('paid-list-container');
+        const freeContainer = document.getElementById('free-list-container'); 
+        const trashCategoryBtn = document.getElementById('btn-category-trash');
+        const allItems = document.querySelectorAll('li[data-original-category]');
+        let totalTrashSize = 0; let trashCount = 0;
+        allItems.forEach(li => { 
+            const origCat = li.getAttribute('data-original-category'); 
+            const statusBoxes = li.querySelectorAll('.status-box'); 
+            let isProblematic = false; 
+            statusBoxes.forEach(box => { 
+                if (box.classList.contains('status-problem')) { 
+                    isProblematic = true; 
+                    totalTrashSize += parseFloat(box.getAttribute('data-size')) || 0; 
+                } 
+            }); 
+            if (isProblematic) { 
+                trashCount++; 
+                if (li.parentElement !== trashContainer) trashContainer.appendChild(li); 
+            } else { 
+                if (origCat === 'paid' && li.parentElement !== paidContainer) paidContainer.appendChild(li); 
+                else if (origCat === 'free' && li.parentElement !== freeContainer) freeContainer.appendChild(li); 
+            } 
+        });
+        if (trashCount > 0) { 
+            trashCategoryBtn.style.display = 'flex'; 
+            document.getElementById('trash-btn-total').innerText = totalTrashSize.toFixed(2) + " GB"; 
+            document.getElementById('count-trash-games').innerText = trashCount; 
+        } else { 
+            trashCategoryBtn.style.display = 'none'; 
+            document.getElementById('count-trash-games').innerText = "0"; 
+            document.getElementById('trash-content').classList.remove('open'); 
+            trashCategoryBtn.classList.remove('active'); 
+        }
+        calculateStorage(); updateNavigationStyle();
+    }
+
+    function saveSingleGameStatus(element, status, reason) { 
+        const gameId = element.getAttribute('data-id'); 
+        if (!gameId) return; 
+        let savedStates = JSON.parse(localStorage.getItem('gameCollectionStates')) || {}; 
+        savedStates[gameId] = { status: status, reason: reason }; 
+        localStorage.setItem('gameCollectionStates', JSON.stringify(savedStates)); 
+    }
+
+    function loadAllGameStatuses() { 
+        const savedStates = JSON.parse(localStorage.getItem('gameCollectionStates')) || {}; 
+        const allBoxes = document.querySelectorAll('.status-box'); 
+        allBoxes.forEach(box => { 
+            const gameId = box.getAttribute('data-id'); 
+            if (gameId && savedStates[gameId]) { 
+                const data = savedStates[gameId]; 
+                box.classList.remove('status-downloaded', 'status-problem'); 
+                const reasonEl = box.closest('.game-info').querySelector('.game-status-reason'); 
+                if (data.status === 'downloaded') { box.classList.add('status-downloaded'); if (reasonEl) reasonEl.style.display = 'none'; } 
+                else if (data.status === 'problem') { box.classList.add('status-problem'); if (reasonEl) { reasonEl.innerText = "❌ Bermasalah: " + data.reason; reasonEl.style.display = 'block'; } } 
+            } 
+        }); 
+    }
+
+    function toggleDockVisibility() { const dock = document.getElementById('navigation-dock'); dock.classList.toggle('hidden'); playSound('open'); }
+    function toggleBackgroundOnly() { backgroundOnly = !backgroundOnly; document.body.classList.toggle('bg-only', backgroundOnly); playSound(backgroundOnly ? 'open' : 'back'); }
+
+    let activeKeys = new Set(); let oldModeBeforeSecret = "CATEGORY"; let gfTapCount = 0; let gfTapTimeout = null;
+    function checkComboEasterEgg() { if (activeKeys.has('a') && activeKeys.has('b') && activeKeys.has('x') && activeKeys.has('y')) triggerEasterEgg(); }
+    function triggerEasterEgg() { if (currentMode !== "SECRET_MENU") { playSound('open'); oldModeBeforeSecret = currentMode; currentMode = "SECRET_MENU"; document.getElementById('easter-egg-modal').classList.add('show'); } }
+    function closeEasterEggModal() { playSound('back'); document.getElementById('easter-egg-modal').classList.remove('show'); currentMode = oldModeBeforeSecret; updateNavigationStyle(); }
+    function initGfTapTrigger() { const gfBtn = document.getElementById('gf-trigger'); if(gfBtn) { gfBtn.addEventListener('click', () => { gfTapCount++; playSound('click'); clearTimeout(gfTapTimeout); gfTapTimeout = setTimeout(() => { gfTapCount = 0; }, 2000); if (gfTapCount >= 10) { gfTapCount = 0; triggerEasterEgg(); } }); } }
+    function initWaTapTrigger() { const waBtn = document.getElementById('wa-trigger'); if(waBtn) { let waTapCount = 0; let waTapTimeout = null; waBtn.addEventListener('click', () => { waTapCount++; playSound('click'); clearTimeout(waTapTimeout); waTapTimeout = setTimeout(() => { waTapCount = 0; }, 2000); if (waTapCount >= 10) { waTapCount = 0; window.open('https://wa.me/6283875733371?text=Halo%20Arya%20Ananda', '_blank'); } }); } }
+
+    window.addEventListener('keydown', (e) => { const keyLower = e.key.toLowerCase(); activeKeys.add(keyLower); checkComboEasterEgg(); if (e.key === 'ArrowUp') { e.preventDefault(); handleABXY('UP'); } else if (e.key === 'ArrowDown') { e.preventDefault(); handleABXY('DOWN'); } else if (e.key === 'Enter') { e.preventDefault(); handleABXY('A'); } else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); handleABXY('B'); } else if (e.key === 'y' || e.key === 'Y') { handleABXY('Y'); } else if (e.key === 'x' || e.key === 'X') { handleABXY('X'); } });
+    window.addEventListener('keyup', (e) => { activeKeys.delete(e.key.toLowerCase()); });
+
+    let gamepadIndex = null; let lastButtonState = []; let lastAxisState = 0; let lastDpadState = { up: false, down: false }; let shortcutTriggered = false;
+    window.addEventListener("gamepadconnected", (e) => { gamepadIndex = e.gamepad.index; const statusEl = document.getElementById('gamepad-status'); statusEl.innerText = "🎮 CONNECTED: " + e.gamepad.id.substring(0, 10) + "..."; statusEl.classList.add('connected'); lastButtonState = new Array(e.gamepad.buttons.length).fill(false); requestAnimationFrame(updateGamepadLoop); });
+    window.addEventListener("gamepaddisconnected", (e) => { if(gamepadIndex === e.gamepad.index) { gamepadIndex = null; const statusEl = document.getElementById('gamepad-status'); statusEl.innerText = "🎮 DISCONNECTED"; statusEl.classList.remove('connected'); } });
+
+    function updateGamepadLoop() {
+        if (gamepadIndex === null) return;
+        const gamepads = navigator.getGamepads();
+        const gp = gamepads[gamepadIndex];
+        if (!gp) return;
+        
+        if (gp.axes.length >= 4) { let rightStickY = gp.axes[3]; if (Math.abs(rightStickY) > 0.15) window.scrollBy(0, rightStickY * 12); }
+        
+        const ltPressed = gp.buttons[6] ? (gp.buttons[6].pressed || gp.buttons[6].value > 0.5) : false;
+        const rtPressed = gp.buttons[7] ? (gp.buttons[7].pressed || gp.buttons[7].value > 0.5) : false;
+        
+        if (ltPressed && rtPressed) { if (!shortcutTriggered) { toggleMusic(); shortcutTriggered = true; } }
+        else { shortcutTriggered = false; }
+
+        const lbPressed = gp.buttons[4] ? gp.buttons[4].pressed : false;
+        const rbPressed = gp.buttons[5] ? gp.buttons[5].pressed : false;
+        if (lbPressed && !lastButtonState[4]) prevTrack();
+        if (rbPressed && !lastButtonState[5]) nextTrack();
+
+        const selectPressed = gp.buttons[8] ? gp.buttons[8].pressed : false;
+        const startPressed = gp.buttons[9] ? gp.buttons[9].pressed : false;
+        if (selectPressed && startPressed && (!lastButtonState[8] || !lastButtonState[9])) toggleDockVisibility();
+
+        // L3 (Left Stick Button) index 10 for Reset
+        const l3Pressed = gp.buttons[10] ? gp.buttons[10].pressed : false;
+        if (l3Pressed && !lastButtonState[10]) triggerResetSystem();
+        
+        // R3 (Right Stick Button) index 11 for Background Only
+        const r3Pressed = gp.buttons[11] ? gp.buttons[11].pressed : false;
+        if (r3Pressed && !lastButtonState[11]) toggleBackgroundOnly();
+
+        if (gp.buttons[0].pressed && gp.buttons[1].pressed && gp.buttons[2].pressed && gp.buttons[3].pressed) triggerEasterEgg();
+        else {
+            if (gp.buttons[0].pressed && !lastButtonState[0]) handleABXY('A');
+            if (gp.buttons[1].pressed && !lastButtonState[1]) handleABXY('B');
+            if (gp.buttons[2].pressed && !lastButtonState[2]) handleABXY('X');
+            if (gp.buttons[3].pressed && !lastButtonState[3]) handleABXY('Y');
+        }
+
+        let dpadUp = gp.buttons[12] ? gp.buttons[12].pressed : false;
+        let dpadDown = gp.buttons[13] ? gp.buttons[13].pressed : false;
+        let axisY = gp.axes[1];
+        let stickUp = axisY < -0.5;
+        let stickDown = axisY > 0.5;
+        
+        if ((stickUp && lastAxisState !== -1) || (dpadUp && !lastDpadState.up)) { handleABXY('UP'); lastAxisState = stickUp ? -1 : 0; }
+        else if ((stickDown && lastAxisState !== 1) || (dpadDown && !lastDpadState.down)) { handleABXY('DOWN'); lastAxisState = stickDown ? 1 : 0; }
+        else if (!stickUp && !stickDown) lastAxisState = 0;
+        
+        lastDpadState.up = dpadUp; lastDpadState.down = dpadDown;
+        for (let i = 0; i < gp.buttons.length; i++) lastButtonState[i] = gp.buttons[i].pressed;
+        requestAnimationFrame(updateGamepadLoop);
+    }
+
+    function toggleCategory(id, btnElement) { const content = document.getElementById(id); const isOpen = content.classList.contains('open'); if (!isOpen) { playSound('open'); btnElement.classList.add('active'); content.classList.add('open'); } else { playSound('back'); btnElement.classList.remove('active'); content.classList.remove('open'); } updateNavigationStyle(); }
+
+    function initBaseStorage() { BASE_PAID = 0; BASE_FREE = 0; const allBoxes = document.querySelectorAll('.status-box'); allBoxes.forEach(box => { const size = parseFloat(box.getAttribute('data-size')) || 0; const type = box.getAttribute('data-type'); if (type === 'paid') BASE_PAID += size; else if (type === 'free') BASE_FREE += size; }); }
+
+    function calculateStorage() { 
+        let downloadedPaid = 0; let downloadedFree = 0; let totalGamesCount = 0; let downloadedCount = 0; 
+        const activeBoxes = document.querySelectorAll('.status-box'); 
+        totalGamesCount = activeBoxes.length; 
+        activeBoxes.forEach(box => { 
+            if (box.classList.contains('status-downloaded')) { 
+                downloadedCount++; 
+                const size = parseFloat(box.getAttribute('data-size')) || 0; 
+                const type = box.getAttribute('data-type'); 
+                if (type === 'paid') downloadedPaid += size; 
+                else if (type === 'free') downloadedFree += size; 
+            } 
+        }); 
+        let notDownloadedCount = totalGamesCount - downloadedCount; 
+        let leftPaid = Math.max(0, BASE_PAID - downloadedPaid); 
+        let leftFree = Math.max(0, BASE_FREE - downloadedFree); 
+        let totalDownloaded = downloadedPaid + downloadedFree; 
+        let grandTotal = BASE_PAID + BASE_FREE; 
+        document.getElementById('count-downloaded').innerText = downloadedCount; 
+        document.getElementById('count-not-downloaded').innerText = notDownloadedCount; 
+        document.getElementById('paid-left').innerText = leftPaid.toFixed(2) + " GB"; 
+        document.getElementById('free-left').innerText = leftFree.toFixed(2) + " GB"; 
+        document.getElementById('total-downloaded').innerText = totalDownloaded.toFixed(2) + " GB"; 
+        document.getElementById('grand-total').innerText = grandTotal.toFixed(2) + " GB"; 
+        document.getElementById('paid-btn-total').innerText = BASE_PAID.toFixed(2) + " GB"; 
+        document.getElementById('free-btn-total').innerText = BASE_FREE.toFixed(2) + " GB"; 
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        initBaseStorage(); loadAllGameStatuses(); sortAndRebuildGarbageMenu(); createFloatingButtons(); updateNavigationStyle(); initGfTapTrigger(); initWaTapTrigger();
+        setTimeout(() => { const loader = document.getElementById('loading-screen'); loader.classList.add('fade-out'); }, 2600);
+    });
+</script>
+
+</body>
+</html>
